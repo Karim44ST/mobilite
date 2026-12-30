@@ -22,7 +22,8 @@ function rig(p) {
     const toe = g.toe || [g.an[0] + 23, G - 4], heel = g.heel || [g.an[0] - 5, Math.min(G - 4, g.an[1] + 6)];
     return line(c, 22, hip, kn) + line(c, 16, kn, g.an) + line(c, 11, heel, toe);
   };
-  const arm = (sh, a, c) => a ? line(c, 11, sh, a.el || ik(sh, a.ha, 35, 35, a.s ?? 1), a.ha) : '';
+  // Un contour sombre sépare le bras et la tête du reste du corps.
+  const arm = (sh, a, c, cut) => { if (!a) return ''; const el = a.el || ik(sh, a.ha, 35, 35, a.s ?? 1); return (cut ? line('cut', 18, mix(sh, el, .35), el, a.ha) : '') + line(c, 11, sh, el, a.ha); };
   const mid = p.shF ? mix(p.sh, p.shF, .5) : p.sh, hm = p.hipF ? mix(p.hip, p.hipF, .5) : p.hip;
   const n = Math.hypot(mid[0] - hm[0], mid[1] - hm[1]) || 1, d = p.look || [(mid[0] - hm[0]) / n, (mid[1] - hm[1]) / n];
   const head = p.head || [mid[0] + d[0] * 29 + (p.shF ? 0 : 3), mid[1] + d[1] * 29];
@@ -32,7 +33,7 @@ function rig(p) {
   out.push(p.shF
     ? `<path d="M${p.sh}L${p.shF}L${hipF}L${p.hip}Z" fill="var(--b)" stroke="var(--b)" stroke-width="20" stroke-linejoin="round"/>`
     : p.spine ? `<path d="M${p.hip}Q${p.spine} ${p.sh}" fill="none" stroke="var(--b)" stroke-width="27" stroke-linecap="round"/>` : line('b', 27, p.hip, p.sh));
-  out.push(leg(p.hip, p.near, 'b'), p.mid || '', line('b', 11, mid, head), `<circle cx="${head[0]}" cy="${head[1]}" r="15" fill="var(--b)"/>`, arm(p.sh, p.arm, 'b'), p.front || '');
+  out.push(leg(p.hip, p.near, 'b'), p.mid || '', `<circle cx="${head[0]}" cy="${head[1]}" r="18.5" fill="var(--cut)"/>`, line('b', 11, mid, head), `<circle cx="${head[0]}" cy="${head[1]}" r="15" fill="var(--b)"/>`, arm(p.sh, p.arm, 'b', 1), p.front || '');
   const z = p.z || 1;
   return z === 1 ? out.join('') : `<g transform="translate(${150 * (1 - z)} ${G * (1 - z)}) scale(${z})">${out.join('')}</g>`;
 }
@@ -98,8 +99,8 @@ const FIG = {
   penche(e, l) { const s = hinge(e, l ? .2 : -.15), ha = [s.sh[0] + 3, s.sh[1] + 66]; return rig({ ...s, arm: { ha }, farArm: { ha: [ha[0] + 5, ha[1]] }, front: box(ha[0] - 15, ha[1] - 6, 32, 34, 9, 'obj2') }); },
   sdt(e, l) { const s = hinge(e, l ? .2 : -.15), ha = [s.sh[0] + 3, s.sh[1] + 66]; return rig({ ...s, arm: { ha }, farArm: { ha: [ha[0] + 5, ha[1]] }, front: kettle(ha) }); },
   orteils(e, l) {
-    const d = [.3, .48, .62][l] ?? .62, a = mix(-1.5, d, e), hip = mix([142, 100], [114, 107], e), sh = [hip[0] + 62 * Math.cos(a), hip[1] + 62 * Math.sin(a)], b = mix(-1.45, d + (l > 1 ? .45 : .75), e);
-    const ha = mix([152, 104], [[168, 180], [166, 192], [160, 202]][l] ?? [160, 202], e);
+    const d = [.3, .42, .52][l] ?? .52, a = mix(-1.5, d, e), hip = mix([142, 100], [114, 107], e), sh = [hip[0] + 62 * Math.cos(a), hip[1] + 62 * Math.sin(a)], b = mix(-1.45, d + (l > 1 ? .3 : .5), e);
+    const ha = mix([152, 104], [[168, 180], [168, 192], [170, 203]][l] ?? [170, 203], e);
     return rig({ hip, sh, head: [sh[0] + 30 * Math.cos(b), sh[1] + 30 * Math.sin(b)], near: { an: [130, 200] }, far: { an: [136, 200] }, arm: { ha }, farArm: { ha: [ha[0] + 6, ha[1]] } });
   },
   jambeObjet(e, l) {
