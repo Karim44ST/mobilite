@@ -143,7 +143,7 @@ function vToday(top) {
     ${done || r ? '' : `<p style="color:var(--acc);font-weight:650;margin-top:4px">Pour : ${PROG[p].but}</p>`}
     <div class="fit"><div class="disc">${live(hero, lvl(hero))}</div></div>
     <p class="mid" style="font-size:21px;font-weight:600;margin-top:12px">${done ? 'Bravo, à demain.' : r ? esc(PROG[r.p].n) : `${min} min, ${plur(c.count, 'exercice')}`}</p>
-    <p class="mid soft">${done ? (streak() > 1 ? `${streak()} jours d'affilée` : 'Le plus dur est derrière toi.') : r ? 'Reprends où tu en étais' : p === 'A' || p === 'B' ? "Un seul passage, arrêt possible à 5 min" : p === 'P' ? (weightsRecent() ? 'Déjà fait hier : attends plutôt un jour' : 'Un seul passage, prépare tes poids') : 'Un seul passage, tranquille au sol'}</p>
+    <p class="mid soft">${done ? (streak() > 1 ? `${streak()} jours d'affilée` : 'Le plus dur est derrière toi.') : r ? 'Reprends où tu en étais' : p === 'B' ? '3 tours, puis étirements. Arrêt possible à 5 min' : p === 'A' ? 'Un seul passage, arrêt possible à 5 min' : p === 'P' ? (weightsRecent() ? 'Déjà fait hier : attends plutôt un jour' : 'Un seul passage, prépare tes poids') : 'Un seul passage, tranquille au sol'}</p>
     ${checkDue() ? '<button class="note" data-a="photos"><b>Bilan des 2 semaines</b>4 photos à prendre, dans Progrès.</button>' : ''}
     <div style="margin-top:auto">${weekRow()}
     <button class="go" data-a="${r ? 'resume' : 'start'}" data-p="${done ? bonus : p}">${r ? 'Reprendre' : done ? `Bonus de ${minutes(bonus)} min` : 'Commencer'}</button>
@@ -161,7 +161,7 @@ function start(p, from, prior) {
 }
 const keep = () => { try { localStorage.setItem(LS + 'run', JSON.stringify({ p: run.p, i: run.i, worked: run.worked, spent: run.spent, done: run.done, skip: run.skip, stop5: run.stop5, prior: run.prior, at: Date.now() })); } catch { } };
 const forget = () => { try { localStorage.removeItem(LS + 'run'); } catch { } };
-const setTxt = s => [s.side, s.sets > 1 ? `série ${s.set} sur ${s.sets}` : ''].filter(Boolean).join(', ');
+const setTxt = s => [s.side, s.sets > 1 ? `${s.tour ? 'tour' : 'série'} ${s.set} sur ${s.sets}` : ''].filter(Boolean).join(', ');
 // Annonce l'effort qui suit un temps de placement ou de repos.
 function nextUp() {
   const out = [];
@@ -301,7 +301,7 @@ function vExos(top) {
 }
 // Séries et durées de l'exercice dans chaque séance.
 function dose(id) {
-  const line = it => { const n = [...new Set([it.sets])][0], t = it.man ? `${EX[id].kg ? target(id) : it.man} répétitions` : it.parts.map(p => p.reps ? `${p.reps} répétitions` : `${Math.round(p.hold * S.set.hold / 5) * 5} s`).join(' + '); return `${n > 1 ? n + ' × ' : ''}${n > 1 && !it.man && it.parts.length > 1 ? `(${t})` : t}${it.sides ? ' par côté' : ''}`; };
+  const line = it => { const n = [...new Set([it.sets])][0], t = it.man ? `${EX[id].kg ? target(id) : it.man} répétitions` : it.parts.map(p => p.reps ? `${p.reps} répétitions` : `${Math.round(p.hold * S.set.hold / 5) * 5} s`).join(' + '); return `${it.c ? it.c + ' tours de ' : n > 1 ? n + ' × ' : ''}${n > 1 && !it.man && it.parts.length > 1 ? `(${t})` : t}${it.sides ? ' par côté' : ''}`; };
   const rows = Object.keys(PROG).map(p => [PROG[p].n, PROG[p].list.filter(i => i.x === id).map(line)]).filter(r => r[1].length);
   return rows.length ? `<h2>Combien</h2><div class="grp">${rows.map(([n, l]) => `<div class="set"><b>${l.join(', puis ')}</b><p class="soft" style="font-size:15px">${n}</p></div>`).join('')}</div>` : '';
 }
@@ -357,7 +357,7 @@ function vRegl(top) {
   const pick = (k, list) => `<div class="pick" role="group">${list.map(([v, t]) => `<button data-a="set" data-k="${k}" data-v="${v}" class="${S.set[k] === v ? 'on' : ''}" aria-pressed="${S.set[k] === v}">${t}</button>`).join('')}</div>`;
   const sw = (k, t, s) => `<button class="it ${S.set[k] ? 'on' : ''}" data-a="sw" data-k="${k}" role="switch" aria-checked="${S.set[k]}"><span>${t}<small>${s}</small></span><i class="sw"></i></button>`;
   paint(`<h1>Réglages</h1>
-    <h2>Durées</h2><div class="grp"><div class="set">Tenir une position${pick('hold', [[.67, 'Court'], [1, 'Normal'], [1.5, 'Long']])}<p class="soft" style="font-size:15px;margin-top:8px">Soir chevilles : ${minutes('A')} min. Soir hanches : ${minutes('B')} min.${Math.max(minutes('A'), minutes('B')) > 15 ? ' Au-dessus de 15 min : reviens à Normal si c’est trop.' : ''}</p></div>
+    <h2>Durées</h2><div class="grp"><div class="set">Tenir une position${pick('hold', [[.67, 'Court'], [1, 'Normal'], [1.5, 'Long']])}<p class="soft" style="font-size:15px;margin-top:8px">Soir chevilles : ${minutes('A')} min. Soir hanches : ${minutes('B')} min.${Math.max(minutes('A'), minutes('B')) > 25 ? ' Au-dessus de 25 min : reviens à Normal si c’est trop.' : ''}</p></div>
       <div class="set">Temps pour se préparer${pick('prep', [[5, '5 s'], [10, '10 s'], [15, '15 s'], [20, '20 s']])}</div>
       <div class="set">Repos avec les poids${pick('rest', [[45, '45 s'], [60, '60 s'], [75, '75 s'], [90, '90 s']])}</div></div>
     <h2>Rythme</h2><p class="soft">Aucun jour fixe : les deux circuits alternent à chaque séance. Si tu rates un soir, tu reprends où tu en étais. Pour les poids, appuie sur « Faire les poids », avec au moins un jour entre deux.</p>

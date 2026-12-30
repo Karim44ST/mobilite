@@ -93,6 +93,15 @@ const FIG = {
     const y = mix(182, 140, e), sy = y - 62, a = l > 1 ? { arm: { ha: [134, sy - 22], el: [98, sy - 16] }, farArm: { ha: [166, sy - 22], el: [202, sy - 16] } } : chest(sy);
     return rig({ ...face(y, sy), ...a, near: { an: mix([54, 202], [66, 203], e), kn: mix([98, 194], [116, 201], e), toe: [42, G - 3], heel: [60, G - 4] }, far: { an: mix([158, 203], [146, 204], e), kn: mix([210, 196], [190, 201], e), toe: [136, G - 3], heel: [160, G - 4] } });
   },
+  switch90(e, l) {
+    const up = Math.sin(Math.PI * e) * 40, y = 190 - up;
+    return rig({ ...face(184, 122), near: { an: [96, 203], kn: [mix(62, 146, e), y], toe: [84, G - 3], heel: [100, G - 4] }, far: { an: [204, 203], kn: [mix(154, 238, e), y], toe: [216, G - 3], heel: [200, G - 4] }, ...(l > 1 ? chest(122) : { arm: { ha: [100, 200], el: [106, 160] }, farArm: { ha: [200, 200], el: [194, 160] } }) });
+  },
+  // À quatre pattes, vu de dessus : le genou reste posé, le pied s'écarte.
+  rot4(e, l) {
+    const a = mix(.02, [.6, .95, 1.1][l] ?? 1.1, e), kn = [170, 138], p = r => [kn[0] + r * Math.sin(a), kn[1] + r * Math.cos(a)];
+    return rig({ two: 1, floor: false, back: `<rect x="62" y="-14" width="190" height="228" rx="14" fill="var(--obj)"/>${box(108, 122, 84, 30, 10, 'obj2')}`, hip: [162, 112], hipF: [138, 112], sh: [172, 56], shF: [128, 56], head: [150, 26], near: { kn, an: p(48), toe: p(62), heel: p(48) }, far: { kn: [130, 138], an: [130, 186], toe: [130, 200], heel: [130, 186] }, arm: { ha: [188, 6], el: [184, 32] }, farArm: { ha: [112, 6], el: [116, 32] } });
+  },
   rotInt(e) {
     return rig({ two: 1, floor: false, back: `<rect x="86" y="-8" width="128" height="222" rx="14" fill="var(--obj)"/>`, hip: [160, 106], hipF: [140, 106], sh: [172, 46], shF: [128, 46], head: [150, 14], far: { an: [136, 200], kn: [137, 152], toe: [134, 210], heel: [136, 200] }, near: { kn: [166, 156], an: mix([170, 138], [222, 164], e), toe: mix([172, 126], [236, 160], e), heel: mix([170, 140], [220, 165], e) }, farArm: { ha: [146, 22], el: [104, 24] }, arm: { ha: [154, 22], el: [196, 24] } });
   },

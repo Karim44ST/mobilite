@@ -11,6 +11,8 @@ const EX = {
   cavalier: { but: 'kicks et papillon', n: 'Cavalier', z: 'ha', cues: ['Pieds très écartés', 'Pousse les genoux dehors', 'Penche les hanches en arrière'], lv: ['Descente partielle', 'Descente complète', 'Descente et pause en bas'] },
   squatSac: { but: 'deep squat', n: 'Squat avec un sac', z: 'ha', cues: ['Sac contre la poitrine', 'Dos long', 'Genoux vers l’extérieur'], lv: ['Cale sous les talons', 'Talons au sol', 'Sac plus loin devant'], mat: 'Un sac ou une kettlebell légère, une cale' },
   get9090: { but: 'kicks', n: 'Montée depuis le 90/90', z: 'ha', fait: 1, cues: ['Un genou devant, un derrière', 'Pousse dans les genoux', 'Redescends lentement'], lv: ['Rotations assises, mains au sol', 'Montée, mains devant', 'Montée, mains à la tête'] },
+  switch90: { but: 'kicks', n: 'Bascule 90/90', z: 'ha', fait: 1, cues: ['Assis, pieds écartés', 'Couche les genoux d’un côté', 'Puis de l’autre, lentement'], lv: ['Mains derrière toi', 'Appui léger des mains', 'Sans les mains'], mat: 'Un tapis' },
+  rot4: { but: 'kicks', n: 'Rotation de hanche à 4 pattes', z: 'ha', fait: 1, cues: ['À 4 pattes (vu de dessus)', 'Le pied part vers l’extérieur', 'Genou au sol, bassin immobile'], lv: ['Petite amplitude', 'Amplitude complète', 'Pause de 2 secondes au bout'], mat: 'Un coussin sous les genoux' },
   rotInt: { but: 'kicks', n: 'Rotation interne de hanche', z: 'ha', fait: 1, cues: ['À plat ventre', 'Genou plié à angle droit', 'Le pied part vers l’extérieur'], lv: ['Petite amplitude', 'Amplitude complète', 'Pause de 2 secondes au bout'] },
   penche: { but: 'toucher tes orteils', n: 'Penché avant avec sac', z: 'ar', cues: ['Genoux à peine pliés', 'Recule les fesses', 'Dos long, pas rond'], lv: ['Sac léger, jusqu’aux genoux', 'Jusqu’au milieu des tibias', 'Sac plus lourd'], mat: 'Un sac à dos ou une kettlebell légère' },
   orteils: { but: 'toucher tes orteils', n: 'Mains vers les orteils', z: 'ar', cues: ['Debout, genoux un peu pliés', 'Penche-toi, bras vers les pieds', 'Reste en bas, tête qui pend'], lv: ['Mains sur les tibias', 'Mains aux chevilles', 'Mains aux orteils'] },
@@ -58,24 +60,23 @@ const EXTRA = [
 const R = (reps, tempo, t) => ({ reps, tempo, t }), H = (hold, t = 'reste en position') => ({ hold, t });
 const PROG = {
   A: { n: 'Chevilles et genoux', but: 'deep squat, assis sur les talons', list: [
-    { x: 'genouMur', sets: 1, sides: 1, parts: [R(10, 2.5, 'Balance'), H(30)] },
-    { x: 'squatPorte', sets: 3, parts: [H(30)] },
-    { x: 'mollets', sets: 1, parts: [R(10, 4, 'Jambes tendues'), R(10, 4, 'Genoux fléchis')] },
-    { x: 'pointes', sets: 1, parts: [R(15, 2.5)] },
-    { x: 'fente', sets: 1, sides: 1, parts: [R(6, 4)] },
-    { x: 'cuisse', sets: 2, sides: 1, parts: [H(30)] },
-    { x: 'talons', sets: 1, parts: [R(10, 3, 'Petites bascules'), H(45)] },
-    { x: 'talons', sets: 1, parts: [H(45)], same: 1 }] },
+    { x: 'genouMur', sets: 2, sides: 1, parts: [R(10, 2.5, 'Balance'), H(30)] },
+    { x: 'pointes', sets: 2, parts: [R(15, 2.5)] },
+    { x: 'squatPorte', sets: 3, parts: [H(45)] },
+    { x: 'mollets', sets: 2, parts: [R(10, 4, 'Jambes tendues'), R(10, 4, 'Genoux fléchis')] },
+    { x: 'fente', sets: 2, sides: 1, parts: [R(6, 4)] },
+    { x: 'cuisse', sets: 2, sides: 1, parts: [H(45)] },
+    { x: 'talons', sets: 1, parts: [R(10, 3, 'Petites bascules'), H(30)] }] },
+  // c : nombre de tours. Les exercices marqués s'enchaînent en circuit.
   B: { n: 'Hanches, orteils, kicks', but: 'kicks, orteils, papillon', list: [
+    { x: 'jambeObjet', c: 3, sets: 1, sides: 1, parts: [R(10, 3)] },
+    { x: 'switch90', c: 3, sets: 1, parts: [R(10, 4, 'gauche puis droite')] },
+    { x: 'pont', c: 3, sets: 1, parts: [R(10, 3)] },
+    { x: 'rot4', c: 3, sets: 1, sides: 1, parts: [R(10, 3)] },
     { x: 'cavalier', sets: 2, parts: [R(10, 4)] },
-    { x: 'squatSac', sets: 2, parts: [H(30)] },
     { x: 'penche', sets: 2, parts: [R(10, 4)] },
     { x: 'orteils', sets: 2, parts: [H(45, 'reste, sans forcer')] },
-    { x: 'get9090', sets: 1, sides: 1, parts: [R(5, 5)] },
-    { x: 'rotInt', sets: 1, sides: 1, parts: [R(8, 3)] },
-    { x: 'jambeObjet', sets: 2, sides: 1, parts: [R(6, 4)] },
-    { x: 'papillon', sets: 1, parts: [R(10, 4, 'pousse contre tes mains'), H(60, 'reste, sans forcer')] },
-    { x: 'talons', sets: 1, parts: [H(45)] }] },
+    { x: 'papillon', sets: 1, parts: [R(10, 4, 'pousse contre tes mains'), H(60, 'reste, sans forcer')] }] },
   P: { n: 'Séance avec poids', but: 'garder la souplesse gagnée', list: [
     { x: 'pont', sets: 1, parts: [R(12, 3)] },
     { x: 'rotDos', sets: 1, sides: 1, parts: [R(6, 4)] },
@@ -89,23 +90,18 @@ const PROG = {
   L: { n: 'Soir léger', but: 'papillon, orteils, talons', list: [
     { x: 'papillon', sets: 1, parts: [R(10, 4, 'pousse contre tes mains'), H(60, 'reste, sans forcer')] },
     { x: 'orteils', sets: 2, parts: [H(45, 'reste, sans forcer')] },
-    { x: 'talons', sets: 2, parts: [H(45)] }] },
+    { x: 'talons', sets: 2, parts: [H(30)] }] },
   K: { n: 'Planchier pelvien', but: 'soutien du bassin et vessie', list: [
     { x: 'pelvSouffle', sets: 1, parts: [{ reps: 5, tempo: 8, duo: ['Inspire', 'Souffle'], doux: 1 }] },
     { x: 'pelvLong', sets: 1, parts: [{ reps: 8, tempo: 10, tempos: [10, 14, 20], duo: ['Serre', 'Relâche le muscle'] }] },
     { x: 'pelvVite', sets: 1, parts: [{ reps: 10, tempo: 4, duo: ['Serre', 'Relâche le muscle'] }] }] },
-  bA: { n: 'Bonus chevilles et genoux', list: [
-    { x: 'genouMur', sets: 1, sides: 1, parts: [H(45)] },
-    { x: 'squatPorte', sets: 2, parts: [H(45)] },
-    { x: 'cuisse', sets: 1, sides: 1, parts: [H(45)] },
-    { x: 'talons', sets: 2, parts: [H(60)] }] },
-  bB: { n: 'Bonus hanches', list: [
-    { x: 'cavalier', sets: 2, parts: [H(30)] },
-    { x: 'get9090', sets: 2, sides: 1, parts: [R(5, 5)] },
-    { x: 'rotInt', sets: 2, sides: 1, parts: [R(8, 3)] },
-    { x: 'grenouille', sets: 2, parts: [R(10, 4)] },
-    { x: 'papillon', sets: 2, parts: [H(45, 'reste, sans forcer')] },
+  // Le bonus travaille l'autre zone, pour ne pas surcharger celle du soir.
+  bA: { n: 'Bonus papillon et orteils', list: [
+    { x: 'papillon', sets: 1, parts: [R(10, 4, 'pousse contre tes mains'), H(60, 'reste, sans forcer')] },
     { x: 'orteils', sets: 2, parts: [H(45, 'reste, sans forcer')] }] },
+  bB: { n: 'Bonus squat et chevilles', list: [
+    { x: 'genouMur', sets: 1, sides: 1, parts: [H(45)] },
+    { x: 'squatPorte', sets: 2, parts: [H(45)] }] },
 };
 const POS = [
   { id: 'squat', n: 'Deep squat', vue: 'de profil', opt: ['Talons décollés', 'Avec cale', 'Talons au sol'], fig: ['squatSac', 1] },
@@ -118,14 +114,16 @@ const POS = [
 function compile(key, set, skip = [], reps = {}, level = () => 0) {
   const steps = [], h = set.hold, seen = [];
   const push = s => steps.push(s), tempo = (p, x) => p.tempos ? p.tempos[level(x)] : p.tempo;
-  PROG[key].list.forEach((it, n) => {
+  const src = PROG[key].list, grp = src.filter(i => i.c), list = [];
+  src.forEach(it => { if (!it.c) list.push(it); else if (it === grp[0]) for (let t = 1; t <= it.c; t++) grp.forEach(g => list.push({ ...g, tour: t })); });
+  list.forEach((it, n) => {
     if (skip.includes(it.x)) return;
     if (!seen.includes(it.x)) seen.push(it.x);
     const no = seen.indexOf(it.x) + 1, base = { x: it.x, no, item: n }, sides = it.sides ? ['Côté gauche', 'Côté droit'] : [''];
     for (let s = 1; s <= it.sets; s++) sides.forEach((side, si) => {
       const first = s === 1 && si === 0;
-      const lab = { ...base, side, set: s, sets: it.sets };
-      if (first && !it.same) push({ ...lab, k: 'prep', dur: set.prep });
+      const lab = { ...base, side, set: it.tour || s, sets: it.c || it.sets, tour: it.tour };
+      if (first && !it.same) push({ ...lab, k: 'prep', dur: set.prep + (it.tour > 1 && it.x === grp[0].x ? 10 : 0) });
       else if (it.sides && si === 1) push({ ...lab, k: 'side', dur: it.man ? 15 : 5 });
       else push({ ...lab, k: 'rest', dur: it.man ? set.rest : 10 });
       if (it.man) push({ ...lab, k: 'man', reps: reps[it.x] || it.man, est: (reps[it.x] || it.man) * 5 });
