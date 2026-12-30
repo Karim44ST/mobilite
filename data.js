@@ -13,9 +13,9 @@ const EX = {
   get9090: { but: 'kicks', n: 'Montée depuis le 90/90', z: 'ha', fait: 1, cues: ['Un genou devant, un derrière', 'Pousse dans les genoux', 'Redescends lentement'], lv: ['Rotations assises, mains au sol', 'Montée, mains devant', 'Montée, mains à la tête'] },
   rotInt: { but: 'kicks', n: 'Rotation interne de hanche', z: 'ha', fait: 1, cues: ['À plat ventre', 'Genou plié à angle droit', 'Le pied part vers l’extérieur'], lv: ['Petite amplitude', 'Amplitude complète', 'Pause de 2 secondes au bout'] },
   penche: { but: 'toucher tes orteils', n: 'Penché avant avec sac', z: 'ar', cues: ['Genoux à peine pliés', 'Recule les fesses', 'Dos long, pas rond'], lv: ['Sac léger, jusqu’aux genoux', 'Jusqu’au milieu des tibias', 'Sac plus lourd'], mat: 'Un sac à dos ou une kettlebell légère' },
-  orteils: { but: 'toucher tes orteils', n: 'Mains vers les orteils', z: 'ar', cues: ['Plie un genou puis l’autre', 'Relâche la nuque', 'Souffle en descendant'], lv: ['Genoux pliés, mains aux tibias', 'Mains aux chevilles', 'Mains aux orteils'] },
+  orteils: { but: 'toucher tes orteils', n: 'Mains vers les orteils', z: 'ar', cues: ['Debout, genoux un peu pliés', 'Penche-toi, bras vers les pieds', 'Reste en bas, tête qui pend'], lv: ['Mains sur les tibias', 'Mains aux chevilles', 'Mains aux orteils'] },
   jambeObjet: { but: 'kicks plus hauts', n: 'Jambe par-dessus un objet', z: 'ha', fait: 1, cues: ['Assis, jambe tendue', 'Passe au-dessus lentement', 'Ne te penche pas en arrière'], lv: ['Sans objet', 'Objet bas', 'Objet haut'], mat: 'Un livre ou une bouteille' },
-  papillon: { but: 'papillon', n: 'Papillon', z: 'ha', cues: ['Plantes de pieds collées', 'Grandis-toi', 'Relâche les cuisses'], lv: ['Assis sur un coussin', 'Assis au sol', 'Buste penché en avant'], mat: 'Un coussin' },
+  papillon: { but: 'papillon', n: 'Papillon', z: 'ha', cues: ['Assis, plantes de pieds collées', 'Mains sur les genoux, dos droit', 'Laisse les genoux descendre'], lv: ['Assis sur un coussin', 'Assis au sol', 'Buste penché en avant'], mat: 'Un coussin' },
   grenouille: { but: 'kicks et papillon', n: 'Grenouille', z: 'ha', cues: ['Genoux écartés', 'Avant-bras au sol', 'Recule doucement'], lv: ['Genoux peu écartés', 'Genoux plus larges', 'Pause en arrière'], mat: 'Un tapis' },
   pont: { but: 'échauffer les hanches', n: 'Pont', z: 'ha', fait: 1, cues: ['Pieds à plat', 'Monte le bassin', 'Serre les fesses en haut'], lv: ['Petite montée', 'Montée complète', 'Pause de 2 secondes en haut'] },
   rotDos: { but: 'dos droit en squat', n: 'Rotation du haut du dos', z: 'do', cues: ['Couché sur le côté', 'Ouvre le bras', 'Genoux qui restent collés'], lv: ['Petite ouverture', 'Ouverture complète', 'Pause au sol'] },
@@ -55,7 +55,7 @@ const EXTRA = [
   ['Grands cercles des bras', 'do', 'À plat ventre, fais passer les bras du dos vers l’avant.', 1, '10 fois'],
 ].map(([n, z, d, v, q], i) => ({ id: 'x' + i, n, z, d, v, q }));
 
-const R = (reps, tempo, t) => ({ reps, tempo, t }), H = (hold, t = 'Tiens') => ({ hold, t });
+const R = (reps, tempo, t) => ({ reps, tempo, t }), H = (hold, t = 'reste en position') => ({ hold, t });
 const PROG = {
   A: { n: 'Chevilles et genoux', but: 'deep squat, assis sur les talons', list: [
     { x: 'genouMur', sets: 1, sides: 1, parts: [R(10, 2.5, 'Balance'), H(30)] },
@@ -70,11 +70,11 @@ const PROG = {
     { x: 'cavalier', sets: 2, parts: [R(10, 4)] },
     { x: 'squatSac', sets: 2, parts: [H(30)] },
     { x: 'penche', sets: 2, parts: [R(10, 4)] },
-    { x: 'orteils', sets: 2, parts: [H(45, 'Relâche')] },
+    { x: 'orteils', sets: 2, parts: [H(45, 'reste, sans forcer')] },
     { x: 'get9090', sets: 1, sides: 1, parts: [R(5, 5)] },
     { x: 'rotInt', sets: 1, sides: 1, parts: [R(8, 3)] },
     { x: 'jambeObjet', sets: 2, sides: 1, parts: [R(6, 4)] },
-    { x: 'papillon', sets: 1, parts: [R(10, 4, 'Genoux contre mains'), H(60, 'Relâche')] },
+    { x: 'papillon', sets: 1, parts: [R(10, 4, 'pousse contre tes mains'), H(60, 'reste, sans forcer')] },
     { x: 'talons', sets: 1, parts: [H(45)] }] },
   P: { n: 'Séance avec poids', but: 'garder la souplesse gagnée', list: [
     { x: 'pont', sets: 1, parts: [R(12, 3)] },
@@ -87,13 +87,13 @@ const PROG = {
     { x: 'copenhague', sets: 2, sides: 1, parts: [H(20)] },
     { x: 'bascule', sets: 2, man: 6 }] },
   L: { n: 'Soir léger', but: 'papillon, orteils, talons', list: [
-    { x: 'papillon', sets: 1, parts: [R(10, 4, 'Genoux contre mains'), H(60, 'Relâche')] },
-    { x: 'orteils', sets: 2, parts: [H(45, 'Relâche')] },
+    { x: 'papillon', sets: 1, parts: [R(10, 4, 'pousse contre tes mains'), H(60, 'reste, sans forcer')] },
+    { x: 'orteils', sets: 2, parts: [H(45, 'reste, sans forcer')] },
     { x: 'talons', sets: 2, parts: [H(45)] }] },
   K: { n: 'Planchier pelvien', but: 'soutien du bassin et vessie', list: [
     { x: 'pelvSouffle', sets: 1, parts: [{ reps: 5, tempo: 8, duo: ['Inspire', 'Souffle'], doux: 1 }] },
-    { x: 'pelvLong', sets: 1, parts: [{ reps: 8, tempo: 10, tempos: [10, 14, 20], duo: ['Serre', 'Relâche'] }] },
-    { x: 'pelvVite', sets: 1, parts: [{ reps: 10, tempo: 4, duo: ['Serre', 'Relâche'] }] }] },
+    { x: 'pelvLong', sets: 1, parts: [{ reps: 8, tempo: 10, tempos: [10, 14, 20], duo: ['Serre', 'Relâche le muscle'] }] },
+    { x: 'pelvVite', sets: 1, parts: [{ reps: 10, tempo: 4, duo: ['Serre', 'Relâche le muscle'] }] }] },
   bA: { n: 'Bonus chevilles et genoux', list: [
     { x: 'genouMur', sets: 1, sides: 1, parts: [H(45)] },
     { x: 'squatPorte', sets: 2, parts: [H(45)] },
@@ -104,8 +104,8 @@ const PROG = {
     { x: 'get9090', sets: 2, sides: 1, parts: [R(5, 5)] },
     { x: 'rotInt', sets: 2, sides: 1, parts: [R(8, 3)] },
     { x: 'grenouille', sets: 2, parts: [R(10, 4)] },
-    { x: 'papillon', sets: 2, parts: [H(45, 'Relâche')] },
-    { x: 'orteils', sets: 2, parts: [H(45, 'Relâche')] }] },
+    { x: 'papillon', sets: 2, parts: [H(45, 'reste, sans forcer')] },
+    { x: 'orteils', sets: 2, parts: [H(45, 'reste, sans forcer')] }] },
 };
 const POS = [
   { id: 'squat', n: 'Deep squat', vue: 'de profil', opt: ['Talons décollés', 'Avec cale', 'Talons au sol'], fig: ['squatSac', 1] },

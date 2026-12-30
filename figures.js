@@ -98,9 +98,9 @@ const FIG = {
   penche(e, l) { const s = hinge(e, l ? .2 : -.15), ha = [s.sh[0] + 3, s.sh[1] + 66]; return rig({ ...s, arm: { ha }, farArm: { ha: [ha[0] + 5, ha[1]] }, front: box(ha[0] - 15, ha[1] - 6, 32, 34, 9, 'obj2') }); },
   sdt(e, l) { const s = hinge(e, l ? .2 : -.15), ha = [s.sh[0] + 3, s.sh[1] + 66]; return rig({ ...s, arm: { ha }, farArm: { ha: [ha[0] + 5, ha[1]] }, front: kettle(ha) }); },
   orteils(e, l) {
-    const s = hinge(e, [.55, .85, 1.1][l] ?? 1.1), hy = [166, 184, 202][l] ?? 202, ha = mix([150, 104], [l ? 160 : 156, hy], e);
-    if (!l) s.hip = mix([142, 100], [112, 122], e), s.sh = mix([146, 38], [160, 160 - 14], e);
-    return rig({ ...s, arm: { ha }, farArm: { ha: [ha[0] + 5, ha[1]] } });
+    const d = [.3, .48, .62][l] ?? .62, a = mix(-1.5, d, e), hip = mix([142, 100], [114, 107], e), sh = [hip[0] + 62 * Math.cos(a), hip[1] + 62 * Math.sin(a)], b = mix(-1.45, d + (l > 1 ? .45 : .75), e);
+    const ha = mix([152, 104], [[168, 180], [166, 192], [160, 202]][l] ?? [160, 202], e);
+    return rig({ hip, sh, head: [sh[0] + 30 * Math.cos(b), sh[1] + 30 * Math.sin(b)], near: { an: [130, 200] }, far: { an: [136, 200] }, arm: { ha }, farArm: { ha: [ha[0] + 6, ha[1]] } });
   },
   jambeObjet(e, l) {
     const h = [0, 36, 54][l] ?? 54, a = mix(.06, -[.3, .42, .62][l], e), hip = [92, 188], r = 105;
