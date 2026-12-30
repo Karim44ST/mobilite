@@ -259,7 +259,7 @@ function vEnd(top) {
   paint(`<h1>Bravo, c'est fait</h1><p class="soft" style="font-size:18px">${Math.max(1, Math.round(run.spent / 60e3))} min, ${plur(run.done.length, 'exercice')}</p>
     ${ab && !hurt ? `<button class="sec" data-a="bonus">Encore envie ? Bonus de ${minutes('b' + run.p)} min</button>` : ''}
     <h2>C'était difficile ?</h2>${scale('diff', 'Très facile', 'Trop dur')}
-    <h2>Une douleur ?</h2>${scale('pain', 'Aucune', 'Très forte')}
+    <h2>Une douleur ?</h2><p class="soft" style="margin:-6px 0 4px">Ça tire ou c'est dur : mets 0, c'est normal. Compte seulement une douleur vive, ou dans une articulation.</p>${scale('pain', 'Aucune', 'Très forte')}
     ${hurt ? `${run.p === 'K' ? '<p class="note"><b>Arrête ces contractions</b>jusqu’à en avoir parlé à un médecin ou un kiné.</p>' : ''}${SAFE}<h2>Sur quel exercice ?</h2><div class="chips">${run.done.map(x => `<button class="chip ${r.where.includes(x) ? 'on' : ''}" data-a="where" data-x="${x}" aria-pressed="${r.where.includes(x)}">${EX[x].n}</button>`).join('')}</div>` : ''}
     ${kg.length ? `<h2>Répétitions toutes propres ?</h2><div class="grp">${kg.map(x => `<button class="it ${r.clean[x] ? 'on' : ''}" data-a="clean" data-x="${x}" role="switch" aria-checked="${!!r.clean[x]}"><span>${EX[x].n}<small>${target(x)} répétitions, ${kgTxt(x).toLowerCase()}${r.clean[x] && !hurt ? `<br>Prochaine fois : ${after(x).up ? 'un peu plus lourd, ' : ''}${after(x).reps} répétitions` : ''}</small></span><i class="sw"></i></button>`).join('')}</div>` : ''}
     <div style="margin-top:auto;padding-top:24px"><button class="go" data-a="save" ${r.diff === null || r.pain === null ? 'disabled' : ''}>Enregistrer</button></div>`, top, top);
