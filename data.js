@@ -1,5 +1,5 @@
 // Exercices, versions (de la plus facile à la plus difficile) et séances.
-const ZONES = { ch: 'Chevilles', ge: 'Genoux', ha: 'Hanches', ar: "Arrière des jambes", do: 'Dos et épaules' };
+const ZONES = { ch: 'Chevilles', ge: 'Genoux', ha: 'Hanches', ar: "Arrière des jambes", do: 'Dos et épaules', pe: 'Planchier pelvien' };
 const EX = {
   genouMur: { but: 'deep squat', n: 'Genou au mur', z: 'ch', cues: ['Talon collé au sol', 'Genou vers le mur', 'Avance lentement'], lv: ['Pied près du mur', 'Pied à une main du mur', 'Pied plus loin, talon au sol'], mat: 'Un mur' },
   squatPorte: { but: 'deep squat', n: 'Squat tenu à une porte', z: 'ch', cues: ['Tiens bien l’encadrement', 'Poitrine haute', 'Respire lentement'], lv: ['Cale sous les talons', 'Talons au sol, avec appui', 'Appui du bout des doigts'], mat: 'Une porte solide, une cale' },
@@ -26,6 +26,9 @@ const EX = {
   cossack: { but: 'kicks et papillon', n: 'Cossack squat', z: 'ha', kg: 1, cues: ['Pieds très écartés', 'Descends sur un côté', 'Talon au sol'], lv: ['Descente partielle, sans poids', 'Descente complète', 'Avec poids'], mat: 'Un poids si besoin' },
   copenhague: { but: 'kicks', n: 'Planche Copenhague', z: 'ha', fait: 1, cues: ['Coude sous l’épaule', 'Bassin haut', 'Corps bien droit'], lv: ['Genou sur le banc', 'Pied sur le banc', 'Pied sur le banc, plus longtemps'], mat: 'Un banc ou une chaise stable' },
   bascule: { but: 'assis sur les talons', n: 'Bascule arrière à genoux', z: 'ge', cues: ['Buste droit', 'Penche-toi à peine', 'Arrête si le genou gêne'], lv: ['Très petite amplitude', 'Petite amplitude', 'Amplitude moyenne'], mat: 'Un tapis épais' },
+  pelvSouffle: { but: 'relâcher le bassin', n: 'Respiration du ventre', z: 'pe', cues: ['Le ventre se gonfle', 'Souffle lentement', 'Relâche tout le bassin'], lv: ['Allongé ou assis'] },
+  pelvLong: { but: 'soutien du bassin', n: 'Contractions longues', z: 'pe', cues: ['Comme pour retenir un gaz', 'Fesses et ventre relâchés', 'Continue de respirer'], lv: ['Serre 5 secondes', 'Serre 7 secondes', 'Serre 10 secondes'] },
+  pelvVite: { but: 'soutien du bassin', n: 'Contractions rapides', z: 'pe', cues: ['Serre d’un coup', 'Relâche complètement', 'Ne bloque pas ta respiration'], lv: ['Allongé ou assis'] },
 };
 // Autres exercices repérés dans les vidéos, à tester.
 const EXTRA = [
@@ -87,6 +90,10 @@ const PROG = {
     { x: 'papillon', sets: 1, parts: [R(10, 4, 'Genoux contre mains'), H(60, 'Relâche')] },
     { x: 'orteils', sets: 2, parts: [H(45, 'Relâche')] },
     { x: 'talons', sets: 2, parts: [H(45)] }] },
+  K: { n: 'Planchier pelvien', but: 'soutien du bassin et vessie', list: [
+    { x: 'pelvSouffle', sets: 1, parts: [{ reps: 5, tempo: 8, duo: ['Inspire', 'Souffle'], doux: 1 }] },
+    { x: 'pelvLong', sets: 1, parts: [{ reps: 8, tempo: 10, tempos: [10, 14, 20], duo: ['Serre', 'Relâche'] }] },
+    { x: 'pelvVite', sets: 1, parts: [{ reps: 10, tempo: 4, duo: ['Serre', 'Relâche'] }] }] },
   bA: { n: 'Bonus chevilles et genoux', list: [
     { x: 'genouMur', sets: 1, sides: 1, parts: [H(45)] },
     { x: 'squatPorte', sets: 2, parts: [H(45)] },
@@ -108,9 +115,9 @@ const POS = [
 ];
 
 // Transforme une séance en suite d'étapes chronométrées.
-function compile(key, set, skip = [], reps = {}) {
+function compile(key, set, skip = [], reps = {}, level = () => 0) {
   const steps = [], h = set.hold, seen = [];
-  const push = s => steps.push(s);
+  const push = s => steps.push(s), tempo = (p, x) => p.tempos ? p.tempos[level(x)] : p.tempo;
   PROG[key].list.forEach((it, n) => {
     if (skip.includes(it.x)) return;
     if (!seen.includes(it.x)) seen.push(it.x);
@@ -123,7 +130,7 @@ function compile(key, set, skip = [], reps = {}) {
       else push({ ...lab, k: 'rest', dur: it.man ? set.rest : 10 });
       if (it.man) push({ ...lab, k: 'man', reps: reps[it.x] || it.man, est: (reps[it.x] || it.man) * 5 });
       else it.parts.forEach(p => push(p.reps
-        ? { ...lab, k: 'reps', reps: p.reps, tempo: p.tempo, dur: p.reps * p.tempo, t: p.t }
+        ? { ...lab, k: 'reps', reps: p.reps, tempo: tempo(p, it.x), dur: p.reps * tempo(p, it.x), t: p.t, duo: p.duo, doux: p.doux }
         : { ...lab, k: 'hold', dur: Math.round(p.hold * h / 5) * 5, t: p.t }));
     });
   });

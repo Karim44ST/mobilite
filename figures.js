@@ -224,4 +224,12 @@ Object.assign(FIG, {
     return rig({ two: 1, z: .84, floor: false, back: `<rect x="86" y="-26" width="128" height="242" rx="14" fill="var(--obj)"/>`, hip: [160, 106], hipF: [140, 106], sh: [172, 46], shF: [128, 46], head: [150, 14], near: f(163, 1), far: f(137, -1), arm: { ha: p(172, 68, 1), el: p(172, 35, 1) }, farArm: { ha: p(128, 68, -1), el: p(128, 35, -1) } });
   },
 });
+// Planchier pelvien : allongé, genoux pliés. Le rond montre où ça travaille.
+const lying = (front) => rig({ hip: [152, 194], sh: [92, 194], head: [60, 192], near: { an: [212, 200] }, far: { an: [219, 200] }, arm: { ha: [150, 205], el: [122, 206] }, front });
+const squeeze = e => lying(`<circle cx="156" cy="190" r="${(8 + 9 * e).toFixed(1)}" fill="var(--obj2)" opacity="${(.45 + .55 * e).toFixed(2)}"/><path d="M${156 - 14 * e} 158h-34m12 -10l-12 10l12 10" fill="none" stroke="var(--obj2)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="${e.toFixed(2)}"/>`);
+Object.assign(FIG, {
+  pelvSouffle(e) { return lying(`<ellipse cx="126" cy="${(186 - 7 * e).toFixed(1)}" rx="27" ry="${(12 + 13 * e).toFixed(1)}" fill="var(--b)"/><ellipse cx="126" cy="${(186 - 7 * e).toFixed(1)}" rx="15" ry="${(5 + 8 * e).toFixed(1)}" fill="var(--obj2)" opacity=".85"/>`); },
+  pelvLong(e) { return squeeze(e); },
+  pelvVite(e) { return squeeze(e); },
+});
 const drawFig = (id, e, l = 0) => FIG[id](e, l);

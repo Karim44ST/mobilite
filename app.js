@@ -16,7 +16,7 @@ const plur = (n, s) => `${n} ${s}${n > 1 ? 's' : ''}`;
 
 // ---------- Données gardées sur le téléphone ----------
 const LS = 'mobilite1';
-const fresh = () => ({ v: 1, log: [], lv: {}, ok: {}, kg: {}, clean: {}, reps: {}, fait: {}, checks: [], hello: false, start: today(), set: { hold: 1, prep: 10, rest: 75, son: true, voix: false } });
+const fresh = () => ({ v: 1, log: [], lv: {}, ok: {}, kg: {}, clean: {}, reps: {}, fait: {}, checks: [], hello: false, pelv: false, start: today(), set: { hold: 1, prep: 10, rest: 75, son: true, voix: false } });
 function clean(o) {
   const f = fresh();
   if (!o || typeof o !== 'object' || !Array.isArray(o.log)) return null;
@@ -27,7 +27,7 @@ function clean(o) {
   f.lv = nums(o.lv); f.ok = nums(o.ok); f.kg = nums(o.kg); f.clean = nums(o.clean); f.reps = Object.fromEntries(Object.entries(nums(o.reps)).filter(([, v]) => [8, 10, 12].includes(v)));
   for (const [k, v] of Object.entries(obj(o.fait))) if (EX[k] || EXTRA.some(x => x.id === k)) f.fait[k] = !!v;
   f.checks = (Array.isArray(o.checks) ? o.checks : []).filter(c => c && day(c.d) && POS.some(p => p.id === c.pos) && [0, 1, 2].includes(c.v)).map(c => ({ d: c.d, pos: c.pos, v: c.v }));
-  f.hello = !!o.hello; if (day(o.start)) f.start = o.start;
+  f.hello = !!o.hello; f.pelv = !!o.pelv; if (day(o.start)) f.start = o.start;
   const s = obj(o.set), pick = (k, list) => { if (list.includes(s[k])) f.set[k] = s[k]; };
   pick('hold', [.67, 1, 1.5]); pick('prep', [5, 10, 15, 20]); pick('rest', [45, 60, 75, 90]); pick('son', [true, false]); pick('voix', [true, false]);
   return f;
@@ -46,7 +46,9 @@ const lvl = x => Math.min(S.lv[x] ?? (EX[x].fait ? 1 : 0), EX[x].lv.length - 1);
 const isFait = (id, d) => S.fait[id] ?? !!d;
 
 // ---------- Quelle séance ce soir ? ----------
-const doneOn = k => S.log.some(l => l.d === k);
+// Le planchier pelvien est un complément : il ne remplace pas le circuit du soir.
+const soirs = () => S.log.filter(l => l.p !== 'K');
+const doneOn = k => soirs().some(l => l.d === k);
 // Les deux circuits tournent selon le dernier fait. Poids et soir léger : seulement quand on les choisit.
 function choose() {
   const last = [...S.log].reverse().find(l => l.p === 'A' || l.p === 'B');
@@ -57,7 +59,7 @@ let chosen = null;
 const program = () => chosen || choose();
 // La bascule à genoux attend 2 séances « assis sur les talons » de suite sans douleur.
 const kneesOk = () => { const l = S.log.filter(x => x.done.includes('talons')).slice(-2); return l.length === 2 && l.every(x => x.pain <= 1); };
-const plan = p => compile(p, S.set, kneesOk() ? [] : ['bascule'], S.reps);
+const plan = p => compile(p, S.set, kneesOk() ? [] : ['bascule'], S.reps, lvl);
 // Avec les poids : 8, puis 10, puis 12 répétitions propres, ensuite un peu plus lourd en repartant du début.
 const base = x => PROG.P.list.find(i => i.x === x).man;
 const target = x => S.reps[x] || base(x);
@@ -77,7 +79,7 @@ function beep(list) {
   if (!S.set.son || !ac) return;
   list.forEach(([f, at, len, vol]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + .05); });
 }
-const snd = { go: () => beep([[660, 0, .22, .5], [990, .16, .4, .5]]), stop: () => beep([[660, 0, .22, .45], [440, .17, .4, .45]]), tick: () => beep([[880, 0, .09, .25]]), rep: () => beep([[520, 0, .07, .12]]), end: () => beep([[523, 0, .3, .45], [659, .16, .3, .45], [784, .32, .7, .45]]) };
+const snd = { go: () => beep([[660, 0, .22, .5], [990, .16, .4, .5]]), stop: () => beep([[660, 0, .22, .45], [440, .17, .4, .45]]), tick: () => beep([[880, 0, .09, .25]]), rep: () => beep([[520, 0, .07, .12]]), serre: () => beep([[784, 0, .16, .4]]), lache: () => beep([[392, 0, .3, .4]]), end: () => beep([[523, 0, .3, .45], [659, .16, .3, .45], [784, .32, .7, .45]]) };
 function say(t) { if (!S.set.voix || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; speechSynthesis.speak(u); } catch { } }
 async function awake(on) {
   try { if (on) { if (!lock && navigator.wakeLock) { const l = await navigator.wakeLock.request('screen'); if (!run) return l.release(); lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; }); } } else if (lock) { const l = lock; lock = null; await l.release(); } } catch { }
@@ -94,6 +96,7 @@ function phase(ms) {
   if (calm.matches) return 1;
   const s = run && run.steps[run.i];
   if (run && !run.end) {
+    if (s.duo && !s.doux) { const t = run.ms / 1000 % s.tempo, h = s.tempo / 2; return t < h ? Math.min(1, t / .5) : Math.max(0, 1 - (t - h) / .5); }
     if (s.k === 'reps') return wave((run.ms % (s.tempo * 1000)) / (s.tempo * 1000));
     if (s.k === 'hold') { const t = run.ms / 1000; return t < 1.5 ? wave(t / 3) : .97 + .03 * Math.cos((t - 1.5) * 1.3); }
   }
@@ -167,7 +170,7 @@ function nextUp() {
 }
 function enter() {
   const s = run.steps[run.i], x = EX[s.x], l = lvl(s.x), wait = ['prep', 'side', 'rest'].includes(s.k);
-  run.ms = 0; run.beeped = 0; run.last = performance.now(); keep();
+  run.ms = 0; run.beeped = 0; run.half = 0; run.last = performance.now(); keep();
   const head = { prep: 'Prépare-toi', side: 'Change de côté', rest: 'Repos' }[s.k] || (s.t || '');
   const kgLine = x.kg && (s.k === 'man' || wait) ? `<div class="kg"><button data-a="kg" data-v="-1" aria-label="Moins lourd">−</button><span id="kg">${kgTxt(s.x)}</span><button data-a="kg" data-v="1" aria-label="Plus lourd">+</button></div>` : '';
   const hint = x.kg && s.k === 'prep' && S.clean[s.x] ? (S.kg[s.x] ? `12 propres à ${S.kg[s.x]} kg : prends un peu plus lourd` : '12 propres : ajoute un petit poids') : '';
@@ -190,6 +193,11 @@ function clock() {
   const s = run.steps[run.i], n = $('#num'), a = $('#arc'); if (!n) return;
   const txt = s.k === 'man' ? s.reps : s.k === 'reps' ? Math.max(1, s.reps - Math.floor(run.ms / 1000 / s.tempo)) : Math.max(0, Math.ceil(s.dur - run.ms / 1000));
   if (n.textContent !== String(txt)) n.textContent = txt;
+  if (s.duo) {
+    const half = Math.min(s.reps * 2 - 1, Math.floor(run.ms / 1000 / (s.tempo / 2))), u = $('#unit'), w = s.duo[half % 2];
+    if (u.textContent !== w) { u.textContent = w; u.className = `unit duo${half % 2 ? ' off' : ''}`; }
+    if (half !== run.half) { run.half = half; half % 2 ? snd.lache() : snd.serre(); if (s.tempo >= 8) say(w); }
+  }
   a.style.strokeDashoffset = s.k === 'man' ? 0 : Math.min(100, run.ms / 10 / s.dur);
 }
 function tick() {
@@ -201,7 +209,7 @@ function tick() {
   if (!['prep', 'side', 'rest'].includes(s.k)) run.worked += dt;
   if (s.k !== 'man') {
     const left = s.dur - run.ms / 1000;
-    if (s.k === 'reps') { const r = Math.floor(run.ms / 1000 / s.tempo); if (r > run.beeped && r < s.reps) { run.beeped = r; snd.rep(); } }
+    if (s.duo) { } else if (s.k === 'reps') { const r = Math.floor(run.ms / 1000 / s.tempo); if (r > run.beeped && r < s.reps) { run.beeped = r; snd.rep(); } }
     else if (left <= 3 && left > 0 && Math.ceil(left) !== run.beeped) { run.beeped = Math.ceil(left); snd.tick(); }
     if (left <= 0) return finish(s);
   }
@@ -252,7 +260,7 @@ function vEnd(top) {
     ${ab && !hurt ? `<button class="sec" data-a="bonus">Encore envie ? Bonus de ${minutes('b' + run.p)} min</button>` : ''}
     <h2>C'était difficile ?</h2>${scale('diff', 'Très facile', 'Trop dur')}
     <h2>Une douleur ?</h2>${scale('pain', 'Aucune', 'Très forte')}
-    ${hurt ? `${SAFE}<h2>Sur quel exercice ?</h2><div class="chips">${run.done.map(x => `<button class="chip ${r.where.includes(x) ? 'on' : ''}" data-a="where" data-x="${x}" aria-pressed="${r.where.includes(x)}">${EX[x].n}</button>`).join('')}</div>` : ''}
+    ${hurt ? `${run.p === 'K' ? '<p class="note"><b>Arrête ces contractions</b>jusqu’à en avoir parlé à un médecin ou un kiné.</p>' : ''}${SAFE}<h2>Sur quel exercice ?</h2><div class="chips">${run.done.map(x => `<button class="chip ${r.where.includes(x) ? 'on' : ''}" data-a="where" data-x="${x}" aria-pressed="${r.where.includes(x)}">${EX[x].n}</button>`).join('')}</div>` : ''}
     ${kg.length ? `<h2>Répétitions toutes propres ?</h2><div class="grp">${kg.map(x => `<button class="it ${r.clean[x] ? 'on' : ''}" data-a="clean" data-x="${x}" role="switch" aria-checked="${!!r.clean[x]}"><span>${EX[x].n}<small>${target(x)} répétitions, ${kgTxt(x).toLowerCase()}${r.clean[x] && !hurt ? `<br>Prochaine fois : ${after(x).up ? 'un peu plus lourd, ' : ''}${after(x).reps} répétitions` : ''}</small></span><i class="sw"></i></button>`).join('')}</div>` : ''}
     <div style="margin-top:auto;padding-top:24px"><button class="go" data-a="save" ${r.diff === null || r.pain === null ? 'disabled' : ''}>Enregistrer</button></div>`, top, top);
 }
@@ -312,9 +320,9 @@ let month = null;
 async function vProg(top) {
   month = month || today().slice(0, 7);
   const [y, m] = month.split('-').map(Number), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, len = new Date(y, m, 0).getDate();
-  const cells = '<i></i>'.repeat(off) + [...Array(len).keys()].map(d => { const k = `${month}-${pad(d + 1)}`, p = S.log.filter(l => l.d === k); return `<span class="${p.length ? 'ok' : ''} ${p.some(l => l.p === 'P') ? 'p' : ''} ${k === today() ? 'now' : ''}">${d + 1}</span>`; }).join('');
+  const cells = '<i></i>'.repeat(off) + [...Array(len).keys()].map(d => { const k = `${month}-${pad(d + 1)}`, p = soirs().filter(l => l.d === k); return `<span class="${p.length ? 'ok' : ''} ${p.some(l => l.p === 'P') ? 'p' : ''} ${k === today() ? 'now' : ''}">${d + 1}</span>`; }).join('');
   const mine = draw + 1;
-  const body = ph => `<h1>Progrès</h1><div class="stats"><div><b>${streak()}</b>jours d'affilée</div><div><b>${new Set(S.log.map(l => l.d)).size}</b>soirs au total</div></div>
+  const body = ph => `<h1>Progrès</h1><div class="stats"><div><b>${streak()}</b>jours d'affilée</div><div><b>${new Set(soirs().map(l => l.d)).size}</b>soirs au total</div></div>
     <div class="mon"><button data-a="mon" data-v="-1" aria-label="Mois précédent">‹</button>${new Date(y, m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}<button data-a="mon" data-v="1" aria-label="Mois suivant" ${month >= today().slice(0, 7) ? 'disabled' : ''}>›</button></div>
     <div class="cal">${'LMMJVSD'.split('').map(d => `<i>${d}</i>`).join('')}${cells}</div><p class="soft" style="font-size:15px;margin-top:8px">Violet clair : séance avec poids.</p>
     <h2>Bilan toutes les 2 semaines</h2><p class="soft" style="margin-bottom:14px">${lastCheck() ? `Prochain bilan : ${checkDue() ? 'maintenant' : fr(add(lastCheck(), 14))}.` : 'Fais le premier maintenant, c’est ton point de départ.'} Garde le même angle à chaque fois. Les photos restent sur ce téléphone.</p>
@@ -379,15 +387,22 @@ async function restore(file) {
 // ---------- Boutons ----------
 let photoPos = null;
 const ACT = {
-  start: b => start(b.dataset.p), forget: () => { forget(); show('jour'); },
+  async start(b) {
+    const p = b.dataset.p;
+    if (p === 'K' && !S.pelv) {
+      const r = await ask('Avant de commencer', '<p style="font-size:18px">Serre comme pour retenir un gaz, sans serrer les fesses ni le ventre. Relâche complètement à chaque fois.</p><div class="warn"><b>Ne fais pas ces contractions</b>si tu as des douleurs au bassin, du mal à uriner ou mal pendant les rapports. Vois d’abord un médecin ou un kiné spécialisé, et aussi en cas de fuites.</div>', [["J'ai compris", 'ok'], ['Pas maintenant', '']]);
+      if (r !== 'ok') return; S.pelv = true; save();
+    }
+    start(p);
+  }, forget: () => { forget(); show('jour'); },
   resume: () => { const r = resumeInfo(); r ? start(r.p, r) : show('jour'); },
-  async change() { const r = await ask('Quelle séance ?', '', [...['A', 'B', 'P', 'L'].map(p => [`${PROG[p].n}, ${minutes(p)} min`, p]).sort((a, b) => (b[1] === program()) - (a[1] === program())), ['Annuler', '']]); if (r) { chosen = r; show('jour'); } },
+  async change() { const r = await ask('Quelle séance ?', '', [...['A', 'B', 'P', 'L', 'K'].map(p => [`${PROG[p].n}, ${minutes(p)} min`, p]).sort((a, b) => (b[1] === program()) - (a[1] === program())), ['Annuler', '']]); if (r) { chosen = r; show('jour'); } },
   pick(b) { chosen = b.dataset.p || null; show('jour'); },
   photos: () => show('prog'),
   pause(b) { run.on = !run.on; run.last = performance.now(); wakeAudio(); b.textContent = run.on ? 'Pause' : 'Reprendre'; },
   next: () => finish(run.steps[run.i]),
   skip() { const s = run.steps[run.i]; if (!run.done.includes(s.x)) run.skip.push(s.x); let j = run.i + 1; while (j < run.steps.length && run.steps[j].item === s.item) j++; run.on = true; run.i = j; if (j >= run.steps.length) return run.done.length ? wrap() : (leave(), show('jour')); enter(); },
-  easy() { const x = run.steps[run.i].x; if (lvl(x) > 0) { S.lv[x] = lvl(x) - 1; S.ok[x] = 0; save(); } const ms = run.ms, b = run.beeped; enter(); run.ms = ms; run.beeped = b; clock(); $('#unit').textContent = EX[x].lv[lvl(x)]; },
+  easy() { const x = run.steps[run.i].x; if (lvl(x) > 0) { S.lv[x] = lvl(x) - 1; S.ok[x] = 0; save(); run.steps = plan(run.p).steps; } const ms = run.ms, b = run.beeped; enter(); if (run.steps[run.i].duo) return; run.ms = ms; run.beeped = b; clock(); $('#unit').textContent = EX[x].lv[lvl(x)]; },
   kg(b) { const x = run.steps[run.i].x, v = S.kg[x] || 0; S.kg[x] = Math.max(0, Math.min(200, v + Number(b.dataset.v) * (v >= 20 && !(v === 20 && b.dataset.v < 0) ? 2.5 : 1))); save(); $('#kg').textContent = kgTxt(x); },
   quit,
   rate(b) { run.rate[b.dataset.k] = Number(b.dataset.v); vEnd(false); },
