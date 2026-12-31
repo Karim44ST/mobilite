@@ -57,6 +57,22 @@ const EXTRA = [
   ['Grands cercles des bras', 'do', 'À plat ventre, fais passer les bras du dos vers l’avant.', 1, '10 fois'],
 ].map(([n, z, d, v, q], i) => ({ id: 'x' + i, n, z, d, v, q }));
 
+// Ce que chaque exercice travaille, en mots simples.
+const MUS = {
+  genouMur: 'chevilles et mollets', squatPorte: 'chevilles, hanches et cuisses', mollets: 'mollets', pointes: 'devant des tibias',
+  fente: 'cuisses, fesses et hanches', cuisse: 'devant de la cuisse et de la hanche', talons: 'devant des cuisses, dessus des pieds',
+  cavalier: 'intérieur des cuisses et hanches', squatSac: 'chevilles, hanches et dos', get9090: 'rotation des hanches et fesses',
+  switch90: 'rotation des hanches', rot4: 'rotation interne des hanches', rotInt: 'rotation interne des hanches',
+  penche: 'arrière des cuisses et fesses', orteils: 'arrière des cuisses et mollets', jambeObjet: 'devant des hanches et abdos',
+  papillon: 'intérieur des cuisses', grenouille: 'intérieur des cuisses', pont: 'fesses et arrière des cuisses', rotDos: 'haut du dos et poitrine',
+  squatPoids: 'cuisses, fesses et chevilles', fenteCaisse: 'cuisses, fesses et hanches', sdt: 'arrière des cuisses et fesses', molletsPoids: 'mollets',
+  cossack: 'intérieur des cuisses et fesses', copenhague: 'intérieur des cuisses et abdos', bascule: 'devant des cuisses',
+  pelvSouffle: 'respiration et relâchement du bassin', pelvLong: 'planchier pelvien', pelvVite: 'planchier pelvien',
+  x0: 'hanches et haut du dos', x1: 'hanches, cuisses et équilibre', x2: 'côté des hanches et abdos', x3: 'contrôle des hanches', x4: 'devant des hanches',
+  x5: 'fesses et hanches', x6: 'fesses et intérieur des cuisses', x7: 'hanches, chevilles et cuisses', x8: 'bassin, abdos et fesses', x9: 'rotation des hanches',
+  x10: 'fesses, épaules et dos', x11: 'devant de la cuisse et de la hanche', x12: 'cuisses et fesses', x13: 'arrière des cuisses', x14: 'hanches et arrière des cuisses',
+  x15: 'arrière des jambes et épaules', x16: 'dos et arrière des cuisses', x17: 'arrière et intérieur des cuisses', x18: 'dos', x19: 'dos et épaules', x20: 'épaules',
+};
 const R = (reps, tempo, t) => ({ reps, tempo, t }), H = (hold, t = 'reste en position') => ({ hold, t });
 const PROG = {
   A: { n: 'Chevilles et genoux', but: 'deep squat, assis sur les talons', list: [

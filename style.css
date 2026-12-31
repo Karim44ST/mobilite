@@ -49,6 +49,7 @@ button.note{display:block;width:100%;text-align:left}
 .num.wait{color:#a8929f}
 .but{color:var(--acc);font-size:15px;font-weight:650;line-height:1.15;text-align:center;flex:1}
 .unit{font-size:18px;color:var(--soft);min-height:26px}
+.mus{text-align:center;font-size:16px;line-height:1.3;color:var(--soft);margin-top:2px}.mus b{color:var(--obj2);font-weight:650}
 .unit.duo{font-size:27px;line-height:1.2;font-weight:700;color:var(--acc)}.unit.duo.off{color:var(--soft)}
 .cues{list-style:none;margin:6px 0 10px;padding:0;font-size:clamp(17px,2.6dvh,21px);line-height:1.4}
 .ctl{display:flex;gap:10px;margin-top:auto;flex:none}

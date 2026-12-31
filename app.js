@@ -179,6 +179,7 @@ function enter() {
     <div class="bar"><i style="width:${run.i / run.steps.length * 100}%"></i></div>
     <h1>${x.n}</h1>
     <p class="sub">${wait ? `<b>${head}</b>` : ''}${wait && setTxt(s) ? ' · ' : ''}${setTxt(s) || (wait ? '' : esc(head))}</p>
+    <p class="mus">Travaille : <b>${MUS[s.x]}</b></p>
     <div class="fit"><div class="ring"><svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="143" fill="none" stroke="#3b2b45" stroke-width="11"/><circle id="arc" cx="150" cy="150" r="143" fill="none" stroke="${wait ? '#a8687a' : 'var(--acc)'}" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/></svg><div>${live(s.x, l)}</div></div></div>
     <div class="num ${wait ? 'wait' : ''}" id="num" aria-live="off"></div>
     <p class="unit" id="unit">${s.k === 'man' ? 'répétitions' : s.k === 'reps' ? `répétitions${s.t ? ' · ' + esc(s.t) : ''}` : s.k === 'hold' ? `secondes · ${esc(s.t)}` : esc(hint || { prep: 'secondes pour te placer', side: 'secondes pour changer de côté', rest: 'secondes de repos' }[s.k])}</p>
@@ -202,7 +203,9 @@ function clock() {
 }
 function tick() {
   if (!run || run.end) return;
-  const now = performance.now(), dt = (now - run.last) * SPEED; run.last = now;
+  const now = performance.now(), gap = now - run.last, dt = gap * SPEED; run.last = now;
+  // Le téléphone a gelé l'application (autre appli, écran éteint) : ce temps ne compte pas.
+  if (document.hidden || gap > 2000) return freeze();
   if (!run.on) return;
   run.ms += dt; run.spent += dt;
   const s = run.steps[run.i];
@@ -214,6 +217,12 @@ function tick() {
     if (left <= 0) return finish(s);
   }
   clock();
+}
+function freeze() {
+  if (!run || run.end) return;
+  if (!run.on) return;
+  run.on = false; keep();
+  const b = $('[data-a=pause]'); if (b) b.textContent = 'Reprendre';
 }
 function finish(s) { const nx = run.steps[run.i + 1]; if (nx) (['prep', 'side', 'rest'].includes(nx.k) ? snd.stop : snd.go)(); advance(s); }
 function advance(s, to = run.i + 1) {
@@ -228,7 +237,7 @@ async function five() {
   run.on = false; keep(); snd.end();
   let left = 12; const mine = run;
   const p = ask('5 minutes, soirée validée', `<p style="font-size:18px">Tu peux t'arrêter là. Sinon, la suite repart toute seule dans <b id="cd">${left}</b> s.</p>`, [['Continuer', 'go'], ["J'arrête là", 'end']]);
-  const own = answer, t = setInterval(() => { left--; const c = $('#cd'); if (c) c.textContent = left; if (left <= 0 && answer === own) own('go'); }, 1000 / SPEED);
+  const own = answer, t = setInterval(() => { if (document.hidden) return; left--; const c = $('#cd'); if (c) c.textContent = left; if (left <= 0 && answer === own) own('go'); }, 1000 / SPEED);
   const r = await p; clearInterval(t); if (run !== mine) return;
   if (r === 'end') return wrap(); run.on = true; enter();
 }
@@ -243,8 +252,8 @@ async function quit() {
 function leave() { clearInterval(timer); run = null; awake(false); forget(); chosen = null; }
 document.addEventListener('visibilitychange', () => {
   if (!run || run.end) return;
-  if (document.hidden) { if (run.steps[run.i].k !== 'man') run.on = false; keep(); }
-  else { run.last = performance.now(); wakeAudio(); awake(true); const b = $('[data-a=pause]'); if (b) b.textContent = run.on ? 'Pause' : 'Reprendre'; }
+  if (document.hidden) { freeze(); keep(); }
+  else { run.last = performance.now(); if (run.steps[run.i].k === 'man' && !answer) run.on = true; wakeAudio(); awake(true); const b = $('[data-a=pause]'); if (b) b.textContent = run.on ? 'Pause' : 'Reprendre'; }
 });
 
 // ---------- Fin de séance ----------
@@ -308,7 +317,7 @@ function dose(id) {
 function vExo(id, top = true) {
   const x = EX[id], y = EXTRA.find(e => e.id === id), f = isFait(id, x && x.fait), name = (x || y).n;
   const inP = x ? ['A', 'B', 'P', 'L'].filter(p => PROG[p].list.some(i => i.x === id)).map(p => PROG[p].n) : [];
-  paint(`<button class="lnk" style="margin:-8px auto 4px -16px;align-self:flex-start" data-a="back">Retour</button><h1>${name}</h1>${x ? `<p style="color:var(--acc);font-weight:650;margin-top:4px">Pour : ${x.but}</p>` : ''}<p class="soft">${ZONES[(x || y).z]}${inP.length ? ' · ' + inP.join(', ') : ''}</p>
+  paint(`<button class="lnk" style="margin:-8px auto 4px -16px;align-self:flex-start" data-a="back">Retour</button><h1>${name}</h1>${x ? `<p style="color:var(--acc);font-weight:650;margin-top:4px">Pour : ${x.but}</p>` : ''}<p class="soft">${ZONES[(x || y).z]}${inP.length ? ' · ' + inP.join(', ') : ''}</p><p style="font-size:18px;margin-top:6px">Travaille : <b>${MUS[id]}</b></p>
     ${x ? `<div class="big">${live(id, lvl(id))}</div><ol>${x.cues.map(c => `<li>${c}</li>`).join('')}</ol>${x.mat ? `<p class="soft">Matériel : ${x.mat.charAt(0).toLowerCase() + x.mat.slice(1)}</p>` : ''}
     ${id === 'bascule' && !kneesOk() ? '<p class="note">Ajouté à la séance avec poids après 2 séances « assis sur les talons » de suite sans douleur.</p>' : ''}${dose(id)}<h2>Ta version</h2><div class="grp">${x.lv.map((l, i) => `<button class="it" data-a="lv" data-x="${id}" data-v="${i}" aria-pressed="${i === lvl(id)}">${pic(id, i)}<span>${l}</span>${i === lvl(id) ? '<span class="tag f">Choisie</span>' : ''}</button>`).join('')}</div>`
       : `<div class="big">${live(id)}</div><p style="font-size:19px;margin:18px 0 8px">${y.d}</p><p class="note"><b>${y.q}</b>À tester quand tu veux. Il n'est pas dans le programme du soir.</p>`}
